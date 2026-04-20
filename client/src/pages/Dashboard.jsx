@@ -19,12 +19,29 @@ const Dashboard = () => {
     setAllResumes(dummyResumeData)
   }
 
-
-  const CreateResume = (e) => {   // ✅ added missing function
+  const CreateResume = (e) => {
     e.preventDefault()
     console.log("Resume Created:", title)
     setShowCreateResume(false)
     navigate(`/app/builder/res123`)
+  }
+
+  const UploadResume = async (event) =>{
+    event.preventDefault()
+    setShowUploadResume(false)
+    navigate(`/app/builder/res123`)
+  }
+
+  const editTitle = async (event) =>{
+    event.preventDefault()
+  }
+
+  // ✅ FIXED DELETE FUNCTION
+  const deleteResume = async (resumeId) =>{
+    const confirmDelete = window.confirm('Are you sure you want to delete this resume?')
+    if(confirmDelete){
+      setAllResumes(prev => prev.filter(resume => resume._id !== resumeId))
+    }
   }
 
   useEffect(()=>{
@@ -47,7 +64,7 @@ const Dashboard = () => {
             <p className='text-sm group-hover:text-indigo-600 transition-all duration-300'>Create Resume</p>
           </button>
 
-          <button onClick={()=>setShowCreateResume(true)}className='w-full bg-white sm:max-w-36 h-48 flex flex-col items-center justify-center rounded-lg gap-2 text-slate-600
+          <button onClick={()=>setShowUploadResume(true)} className='w-full bg-white sm:max-w-36 h-48 flex flex-col items-center justify-center rounded-lg gap-2 text-slate-600
           border border-dashed border-slate-300 group hover:border-purple-500 hover:shadow-lg transition-all 
           duration-300 cursor-pointer'>
             <UploadCloudIcon className='size-11 transition-all duration-300 p-2.5 
@@ -65,6 +82,7 @@ const Dashboard = () => {
             return(
               <button 
                 key={index} 
+                onClick={()=> navigate(`/app/builder/${resume._id}`)} 
                 className='relative w-full sm:max-w-36 h-48 flex flex-col items-center justify-center rounded-lg
                 gap-2 border group hover:shadow-lg transition-all duration-300 cursor-pointer'
                 style={{
@@ -85,28 +103,25 @@ const Dashboard = () => {
                   Updated on {new Date(resume.updatedAt).toLocaleDateString()}
                 </p>
 
-                <div className='absolute top-1 right-1 group-hover:flex items-center hidden'>
-                  <TrashIcon className="size-7 p-1.5 hover:bg-white/50 rounded text-slate-700 transition-colors"/>
-                  <PencilIcon className="size-7 p-1.5 hover:bg-white/50 rounded text-slate-700 transition-colors" />
+                <div onClick={e=> e.stopPropagation()} className='absolute top-1 right-1 group-hover:flex items-center hidden'>
+                  {/* ✅ FIXED CALL */}
+                  <TrashIcon onClick={()=>deleteResume(resume._id)} className="size-7 p-1.5 hover:bg-white/50 rounded text-slate-700 transition-colors"/>
+                  <PencilIcon onClick={()=>{setEditResumeId(resume._id);setTitle(resume.title)}} className="size-7 p-1.5 hover:bg-white/50 rounded text-slate-700 transition-colors" />
                 </div>
               </button>
             )
           })}
         </div>
 
-        {/* ✅ FIXED MODAL */}
         {showCreateResumes && (
           <form onSubmit={CreateResume} 
             className='fixed inset-0 bg-black/70 flex items-center justify-center'
             onClick={()=>setShowCreateResume(false)}>
 
-            <div 
-              onClick={(e)=>e.stopPropagation()}
+            <div onClick={(e)=>e.stopPropagation()}
               className='relative bg-slate-50 border shadow-md rounded-lg w-full max-w-sm p-6'>
 
-              <h2 className='text-xl font-bold mb-4'>
-                Create a Resume
-              </h2>
+              <h2 className='text-xl font-bold mb-4'>Create a Resume</h2>
 
               <input 
                 type="text" 
@@ -121,11 +136,95 @@ const Dashboard = () => {
                 Create Resume
               </button>
 
-              <XIcon 
-                className='absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer'
+              <XIcon className='absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer'
                 onClick={()=>setShowCreateResume(false)}
               />
+            </div>
+          </form>
+        )}
 
+        {showUploadResumes &&(
+         <form onSubmit={UploadResume} 
+            className='fixed inset-0 bg-black/70 flex items-center justify-center'
+            onClick={()=>setShowUploadResume(false)}>
+
+            <div onClick={(e)=>e.stopPropagation()}
+              className='relative bg-slate-50 border shadow-md rounded-lg w-full max-w-sm p-6'>
+
+              <h2 className='text-xl font-bold mb-4'>UploadResume</h2>
+
+              <input 
+                type="text" 
+                placeholder='Enter resume title'
+                value={title}
+                onChange={(e)=>setTitle(e.target.value)}
+                className='w-full px-4 py-2 mb-4 border focus:border-green-600 outline-none'
+                required
+              />
+
+              <div>
+                <label htmlFor="resume-input" className="block text-sm text-slate-700">
+                  select resume file
+
+                  <input 
+                    id="resume-input"
+                    type="file"
+                    hidden
+                    onChange={(e)=>setResume(e.target.files[0])}
+                  />
+
+                  <div className='flex flex-col items-center justify-center gap-2 border group text-slate-400 border-slate-400 border-dashed
+                    rounded-md p-4 py-10 my-4 hover:border-green-500 cursor-pointer'>
+
+                    {resume ? (
+                      <p className='text-green-700'>{resume.name}</p>
+                    ) : (
+                      <>
+                        <UploadCloudIcon className='size-14 stroke-1' />
+                        <p>Upload Resume</p>
+                      </>
+                    )}
+                  </div>
+                </label> 
+              </div>
+
+              <button className='w-full py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors'>
+                Upload Resume
+              </button>
+
+              <XIcon className='absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer'
+                onClick={()=>setShowUploadResume(false)}
+              />
+            </div>
+          </form> 
+        )}
+
+        {editResumeId && (
+          <form onSubmit={editTitle} 
+            className='fixed inset-0 bg-black/70 flex items-center justify-center'
+            onClick={()=>setEditResumeId('')}>
+
+            <div onClick={(e)=>e.stopPropagation()}
+              className='relative bg-slate-50 border shadow-md rounded-lg w-full max-w-sm p-6'>
+
+              <h2 className='text-xl font-bold mb-4'>Edit Resume Title</h2>
+
+              <input 
+                type="text" 
+                placeholder='Enter resume title'
+                value={title}
+                onChange={(e)=>setTitle(e.target.value)}
+                className='w-full px-4 py-2 mb-4 border focus:border-green-600 outline-none'
+                required
+              />
+
+              <button className='w-full py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors'>
+                Update
+              </button>
+
+              <XIcon className='absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer'
+                onClick={()=>{setEditResumeId(''); setTitle('')}}
+              />
             </div>
           </form>
         )}

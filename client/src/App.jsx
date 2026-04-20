@@ -17,8 +17,8 @@ const App = () => {
       <Route path='/' element={<Layout />}>
         <Route path='app' element={<Dashboard />} />
         <Route path='index' element={<Dashboard />} />
-        <Route path='builder/:resumeId' element={<ResumeBuilder />} />
-        <Route path='view/:resumeId' element={<Previewpage />} />
+        <Route path='app/builder/:resumeId' element={<ResumeBuilder />} />
+        <Route path='app/view/:resumeId' element={<Previewpage />} />
       </Route>
 
       {/* (optional) keep this if you want direct Layout view */}
