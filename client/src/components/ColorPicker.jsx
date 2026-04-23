@@ -20,6 +20,7 @@ const ColorPicker = ({ selectedColor, onChange }) => {
     { name: "Slate", value: "#64748B" },
     { name: "Zinc", value: "#71717A" },
     { name: "Rose", value: "#F43F5E" },
+    { name: "Violet", value: "#8B5CF6" },
   ]
 
   const [isOpen, setIsOpen] = useState(false)
