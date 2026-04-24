@@ -6,6 +6,7 @@ import PersonalinfoForm from '../components/PersonalinfoForm'
 import ResumePreview from '../components/ResumePreview'
 import TemplateSelector from '../components/TemplateSelector'
 import ColorPicker from '../components/ColorPicker'
+import ProfessionalSummaryForm from '../components/ProfessionalSummaryForm'
 
 const ResumeBuilder = () => {
   const { resumeId } = useParams()
@@ -127,6 +128,14 @@ const ResumeBuilder = () => {
                     }
                     removeBackground={removeBackground}
                     setRemoveBackground={setRemoveBackground}
+                  />
+                )}
+                {activeSection.id === 'summary' && (
+                  <ProfessionalSummaryForm 
+                    data={resumeData.professional_summary}
+                    onChange={(data) =>
+                      setResumeData(prev => ({ ...prev, professional_summary: data }))
+                    }
                   />
                 )}
               </div>
