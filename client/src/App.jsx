@@ -21,7 +21,10 @@ const App = () => {
         <Route path='app/view/:resumeId' element={<Previewpage />} />
       </Route>
 
-      {/* (optional) keep this if you want direct Layout view */}
+      {/* ✅ ADD THIS (MAIN FIX) */}
+      <Route path='/view/:resumeId' element={<Previewpage />} />
+
+      {/* optional */}
       <Route path='/Layoutview' element={<Layout />} />
     </Routes>
   )

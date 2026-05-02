@@ -55,10 +55,30 @@ const ResumeBuilder = () => {
     loadExitingResume()
   },[])
 
+  const changeResumeVisibility = async () =>{
+    setResumeData({...resumeData, public: !resumeData.public})
+  }
+
+  // ❌ FIXED SYNTAX ERROR HERE
+  const handleShare = () => {
+    const frontendUrl = window.location.href.split('/app/')[0];
+    const resumeUrl = frontendUrl + '/view/' + resumeId;
+
+    if(navigator.share){
+      navigator.share({url: resumeUrl, text: "My Resume"})
+    }else{
+      alert('share not supported on this browser.')
+    }
+  }
+
+  const downloadResume =()=>{
+    window.print();
+  }
+
   return (
     <div>
 
-      {/* ✅ TOP BAR (ONLY spacing fixed, nothing else changed) */}
+      {/* Top Bar */}
       <div className="flex items-center justify-between border-b border-gray-200 py-4 mt-2 mb-4">
         
         <Link to={'/app'} className='inline-flex gap-2 items-center text-slate-500 hover:text-slate-700 transition-all'>
@@ -69,19 +89,20 @@ const ResumeBuilder = () => {
         <div className='flex items-center gap-2'>
 
           {resumeData.public && (
-            <button className='flex items-center p-2 px-4 gap-2 text-xs bg-gradient-to-br
+            <button onClick={handleShare} className='flex items-center p-2 px-4 gap-2 text-xs bg-gradient-to-br
             from-blue-100 to-blue-200 text-blue-600 rounded-lg ring-blue-300 hover:ring transition-colors'>
               <Share2Icon className='size-4'/>
             </button>
           )}
 
-          <button className='flex items-center p-2 px-4 gap-2 text-xs bg-gradient-to-br from-purple-100 to-purple-200
+          <button
+           onClick={changeResumeVisibility} className='flex items-center p-2 px-4 gap-2 text-xs bg-gradient-to-br from-purple-100 to-purple-200
           text-purple-600 ring-purple-300 rounded-lg hover:ring transition-colors'>
             {resumeData.public ? <EyeIcon className="size-4"/> : <EyeOffIcon className="size-4"/>}
             {resumeData.public ? "Public" : "Private"}
           </button>
 
-          <button className='flex items-center gap-2 px-6 py-2 text-xs bg-gradient-to-br from-green-100 to-green-200
+          <button onClick={downloadResume} className='flex items-center gap-2 px-6 py-2 text-xs bg-gradient-to-br from-green-100 to-green-200
            text-green-600 ring-green-300 rounded-lg hover:ring transition-colors'>
             <DownloadIcon className='size-4'/>
             Download
@@ -97,10 +118,8 @@ const ResumeBuilder = () => {
           <div className='relative lg:col-span-5 rounded-lg overflow-hidden'>
             <div className='bg-white rounded-lg shadow-sm border border-gray-200 p-6 pt-1'>
 
-              {/* background line */}
               <hr className="absolute top-0 left-0 right-0 border-t-2 border-gray-200"/>
 
-              {/* progress line */}
               <hr 
                 className="absolute top-0 left-0 h-1 bg-gradient-to-r from-green-500 to-green-600 border-none transition-all duration-500"
                 style={{
@@ -108,7 +127,7 @@ const ResumeBuilder = () => {
                 }}
               />
 
-              {/* section Navigation */}
+              {/* Navigation */}
               <div className="flex justify-between items-center mb-6 border-b border-gray-300 py-1">
                 <div className='flex items-center gap-2'>
                   <TemplateSelector 
@@ -150,6 +169,7 @@ const ResumeBuilder = () => {
 
               {/* Form Content */}
               <div className='space-y-6'>
+
                 {activeSection.id === 'personal' && (
                   <PersonalinfoForm 
                     data={resumeData.personal_info}
@@ -160,6 +180,52 @@ const ResumeBuilder = () => {
                     setRemoveBackground={setRemoveBackground}
                   />
                 )}
+
+                {activeSection.id === 'summary' && (
+                  <ProfessionalSummaryForm 
+                    data={resumeData.professional_summary}
+                    onChange={(data)=>
+                      setResumeData(prev => ({...prev, professional_summary: data}))
+                    }
+                  />
+                )}
+
+                {activeSection.id === 'experience' && (
+                  <ExperienceForm 
+                    data={resumeData.experience}
+                    onChange={(data)=>
+                      setResumeData(prev => ({...prev, experience: data}))
+                    }
+                  />
+                )}
+
+                {activeSection.id === 'education' && (
+                  <EducationForm 
+                    data={resumeData.education}
+                    onChange={(data)=>
+                      setResumeData(prev => ({...prev, education: data}))
+                    }
+                  />
+                )}
+
+                {activeSection.id === 'projects' && (
+                  <ProjectForm 
+                    data={resumeData.project}
+                    onChange={(data)=>
+                      setResumeData(prev => ({...prev, project: data}))
+                    }
+                  />
+                )}
+
+                {activeSection.id === 'skills' && (
+                  <SkillsForm 
+                    data={resumeData.skills}
+                    onChange={(data)=>
+                      setResumeData(prev => ({...prev, skills: data}))
+                    }
+                  />
+                )}
+
               </div>
 
               <button className='bg-gradient-to-br from-green-100 to-green-200 ring-green-300 text-green-600 ring hover:ring-green-400 transition-all rounded-md px-6 py-2 mt-6 text-sm'>
