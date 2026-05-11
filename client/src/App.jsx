@@ -19,7 +19,7 @@ const getUserData = async () => {
   const token = localStorage.getItem('token')
   try {
     if(token){
-      const { data } = await api.get('/api/users/data', {headers: {Authorization:token}})
+      const { data } = await api.get('/api/users/data', {headers: {Authorization:`Bearer ${token}`}})
       if(data.user){
         dispatch(login({token, user:data.user}))
       }
