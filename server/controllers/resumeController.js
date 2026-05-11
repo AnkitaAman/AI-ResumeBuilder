@@ -97,7 +97,7 @@ export const updateResume = async (req, res) => {
 
         const image = req.file;
 
-        let resumeDataCopy = JSON.parse(resumeData);
+        let resumeDataCopy = JSON.parse(JSON.stringify(resumeData));
 
         if(image){
 
