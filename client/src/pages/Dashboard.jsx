@@ -28,21 +28,28 @@ const Dashboard = () => {
   const CreateResume = async (event) => {
   try {
     event.preventDefault()
+
     const { data } = await api.post('/api/resumes/create', {title}, {
-  headers: {
-    Authorization: `Bearer ${token}`
-  }
-})
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    })
+
+    if(data.resume){
       setAllResumes([...allResumes, data.resume])
-      setTitle('')
-      setShowCreateResume(false)
+    }
+
+    setTitle('')
+    setShowCreateResume(false)
+
+    if(data.resume){
       navigate(`/app/builder/${data.resume._id}`)
+    }
     
   } catch (error){
-  toast.error(error?.response?.data?.message || error.message)
+    toast.error(error?.response?.data?.message || error.message)
   }
-    
-  }
+}
   
 
 
@@ -96,7 +103,7 @@ const Dashboard = () => {
         <hr className='border-slate-300 my-6 sm:w-[305px]' />
 
         <div className="grid grid-cols-2 sm:flex flex-wrap gap-4">
-          {allResumes.map((resume, index) =>{
+          {allResumes?.filter(resume => resume)?.map((resume, index) =>{
             const baseColor = colors[index % colors.length];
 
             return(
