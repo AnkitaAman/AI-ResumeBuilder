@@ -7,7 +7,7 @@ import Login from './Login'
 
 const Layout = () => {
 
-const {user, loading} = useSelector(sate => state.auth)
+const {user, loading} = useSelector(state => state.auth)
 
 if(loading){
   return <Loader />
