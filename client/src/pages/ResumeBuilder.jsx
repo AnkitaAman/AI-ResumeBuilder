@@ -11,9 +11,13 @@ import ExperienceForm from '../components/ExperienceForm'
 import EducationForm from '../components/EducationForm'
 import ProjectForm from '../components/ProjectForm'
 import SkillsForm from '../components/SkillsForm'
+import { useSelector } from 'react-redux'
+import api from '../configs/api'
+import toast from 'react-hot-toast'
 
 const ResumeBuilder = () => {
   const { resumeId } = useParams()
+  const {token} = useSelector(state => state.auth)
 
   const [resumeData,setResumeData] = useState({
     _id:'',
@@ -30,10 +34,20 @@ const ResumeBuilder = () => {
   })
 
   const loadExitingResume = async () =>{
-    const resume = dummyResumeData.find(resume => resume._id === resumeId)
-    if(resume){
-      setResumeData(resume)
-      document.title = resume.title
+    try {
+      const { data } = await api.get(`/api/resumes/get/${resumeId}`,{
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+
+      if(data.resume){
+        setResumeData(data.resume)
+        document.title = data.resume.title;
+      }
+
+    } catch (error) {
+      console.log(error.message)
     }
   }
 
@@ -56,10 +70,30 @@ const ResumeBuilder = () => {
   },[])
 
   const changeResumeVisibility = async () =>{
-    setResumeData({...resumeData, public: !resumeData.public})
+    try {
+
+      const formData = new FormData()
+
+      formData.append("ResumeId",resumeId)
+      formData.append("resumeData",JSON.stringify({public: !resumeData.public}))
+
+      const {data} = await api.put('/api/resumes/update', formData, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+
+      setResumeData({...resumeData, public: !resumeData.public})
+
+      toast.success(data.message)
+
+    } catch (error) {
+
+      console.error("Error saving resume:",error)
+
+    }
   }
 
-  // ❌ FIXED SYNTAX ERROR HERE
   const handleShare = () => {
     const frontendUrl = window.location.href.split('/app/')[0];
     const resumeUrl = frontendUrl + '/view/' + resumeId;
@@ -75,12 +109,49 @@ const ResumeBuilder = () => {
     window.print();
   }
 
+  const saveResume = async () => {
+
+    try {
+
+      let updatedResumeData = structuredClone(resumeData)
+
+      if(typeof resumeData.personal_info.image === 'object'){
+        delete updatedResumeData.personal_info.image
+      }
+
+      const formData = new FormData();
+
+      formData.append("ResumeId", resumeId)
+      formData.append('resumeData',JSON.stringify(updatedResumeData))
+
+      removeBackground && formData.append("removeBackground","yes");
+
+      typeof resumeData.personal_info.image === 'object' &&
+      formData.append("image",resumeData.personal_info.image)
+
+      const { data } = await api.put('/api/resumes/update',formData,{
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+
+      setResumeData(data.resume)
+
+      toast.success(data.message)
+
+    } catch (error) {
+
+      console.error("Error saving resume:",error)
+
+    }
+  }
+
   return (
     <div>
 
       {/* Top Bar */}
       <div className="flex items-center justify-between border-b border-gray-200 py-4 mt-2 mb-4">
-        
+
         <Link to={'/app'} className='inline-flex gap-2 items-center text-slate-500 hover:text-slate-700 transition-all'>
           <ArrowLeftIcon className="size-4"/>
           Back to Dashboard
@@ -120,7 +191,7 @@ const ResumeBuilder = () => {
 
               <hr className="absolute top-0 left-0 right-0 border-t-2 border-gray-200"/>
 
-              <hr 
+              <hr
                 className="absolute top-0 left-0 h-1 bg-gradient-to-r from-green-500 to-green-600 border-none transition-all duration-500"
                 style={{
                   width: `${(activeSectionIndex * 100) / (sections.length - 1)}%`
@@ -130,8 +201,8 @@ const ResumeBuilder = () => {
               {/* Navigation */}
               <div className="flex justify-between items-center mb-6 border-b border-gray-300 py-1">
                 <div className='flex items-center gap-2'>
-                  <TemplateSelector 
-                    selectedTemplate={resumeData.template} 
+                  <TemplateSelector
+                    selectedTemplate={resumeData.template}
                     onChange={(value)=>
                       setResumeData(prev => ({
                         ...prev,
@@ -139,8 +210,9 @@ const ResumeBuilder = () => {
                       }))
                     }
                   />
-                  <ColorPicker  
-                    selectedColor={resumeData.accent_color} 
+
+                  <ColorPicker
+                    selectedColor={resumeData.accent_color}
                     onChange={(color) =>
                       setResumeData(prev => ({ ...prev, accent_color: color }))
                     }
@@ -148,7 +220,7 @@ const ResumeBuilder = () => {
                 </div>
 
                 {activeSectionIndex !== 0 && (
-                  <button  
+                  <button
                     onClick={()=>setActiveSectionIndex((prevIndex)=>Math.max(prevIndex-1,0))}
                     className='flex items-center gap-1 p-3 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-all'
                   >
@@ -156,7 +228,7 @@ const ResumeBuilder = () => {
                   </button>
                 )}
 
-                <button  
+                <button
                   onClick={()=>setActiveSectionIndex((prevIndex)=>Math.min(prevIndex+1,sections.length -1))}
                   className={`flex items-center gap-1 p-3 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-all ${
                     activeSectionIndex === sections.length -1 && 'opacity-50'
@@ -171,7 +243,7 @@ const ResumeBuilder = () => {
               <div className='space-y-6'>
 
                 {activeSection.id === 'personal' && (
-                  <PersonalinfoForm 
+                  <PersonalinfoForm
                     data={resumeData.personal_info}
                     onChange={(data)=>
                       setResumeData(prev => ({...prev, personal_info: data}))
@@ -182,7 +254,7 @@ const ResumeBuilder = () => {
                 )}
 
                 {activeSection.id === 'summary' && (
-                  <ProfessionalSummaryForm 
+                  <ProfessionalSummaryForm
                     data={resumeData.professional_summary}
                     onChange={(data)=>
                       setResumeData(prev => ({...prev, professional_summary: data}))
@@ -191,7 +263,7 @@ const ResumeBuilder = () => {
                 )}
 
                 {activeSection.id === 'experience' && (
-                  <ExperienceForm 
+                  <ExperienceForm
                     data={resumeData.experience}
                     onChange={(data)=>
                       setResumeData(prev => ({...prev, experience: data}))
@@ -200,7 +272,7 @@ const ResumeBuilder = () => {
                 )}
 
                 {activeSection.id === 'education' && (
-                  <EducationForm 
+                  <EducationForm
                     data={resumeData.education}
                     onChange={(data)=>
                       setResumeData(prev => ({...prev, education: data}))
@@ -209,7 +281,7 @@ const ResumeBuilder = () => {
                 )}
 
                 {activeSection.id === 'projects' && (
-                  <ProjectForm 
+                  <ProjectForm
                     data={resumeData.project}
                     onChange={(data)=>
                       setResumeData(prev => ({...prev, project: data}))
@@ -218,7 +290,7 @@ const ResumeBuilder = () => {
                 )}
 
                 {activeSection.id === 'skills' && (
-                  <SkillsForm 
+                  <SkillsForm
                     data={resumeData.skills}
                     onChange={(data)=>
                       setResumeData(prev => ({...prev, skills: data}))
@@ -228,7 +300,9 @@ const ResumeBuilder = () => {
 
               </div>
 
-              <button className='bg-gradient-to-br from-green-100 to-green-200 ring-green-300 text-green-600 ring hover:ring-green-400 transition-all rounded-md px-6 py-2 mt-6 text-sm'>
+              <button
+                onClick={saveResume}
+                className='bg-gradient-to-br from-green-100 to-green-200 ring-green-300 text-green-600 ring hover:ring-green-400 transition-all rounded-md px-6 py-2 mt-6 text-sm'>
                 Save Changes
               </button>
 
@@ -237,8 +311,8 @@ const ResumeBuilder = () => {
 
           {/* Right panel */}
           <div className='lg:col-span-7 max-lg:mt-6'>
-            <ResumePreview 
-              data={resumeData} 
+            <ResumePreview
+              data={resumeData}
               template={resumeData.template}
               accentColor={resumeData.accent_color}
             />
