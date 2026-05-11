@@ -16,7 +16,7 @@ export const createResume = async (req, res) => {
         // return success message
         return res.status(201).json({
             message: 'Resume created successfully',
-            Resume: newResume
+            resume: newResume
         });
 
     } catch (error) {
@@ -78,8 +78,10 @@ export const getPublicResumeById = async (req, res) => {
         if (!resume) {
             return res.status(404).json({ message: "Resume not found" });
         }
+
         return res.status(200).json({ resume });
-    }catch (error) {
+
+    } catch (error) {
         return res.status(400).json({ message: error.message })
     }
 }
@@ -88,9 +90,13 @@ export const getPublicResumeById = async (req, res) => {
 // PUT: /api/resumes/update/:id
 export const updateResume = async (req, res) => {   
     try {
+
         const userId = req.userId;
-        const { ResumeId,resumeData, removeackground} = req.body
+
+        const { ResumeId, resumeData, removeBackground } = req.body
+
         const image = req.file;
+
         let resumeDataCopy = JSON.parse(resumeData);
 
         if(image){
@@ -98,22 +104,29 @@ export const updateResume = async (req, res) => {
            const imageBuffer = fs.createReadStream(image.path)
 
             const response = await imagekit.files.upload({
-            file: imageBufferData,
-            fileName: 'resume.png',
-            folder: 'user-resume',
-            transformation: {
-                pre: 'w-300,h-300,fo-face,z-0.75' + (removeBackground ? ',e-bgremove' : '')
-            }
-             });
+                file: imageBuffer,
+                fileName: 'resume.png',
+                folder: 'user-resume',
+                transformation: {
+                    pre: 'w-300,h-300,fo-face,z-0.75' + (removeBackground ? ',e-bgremove' : '')
+                }
+            });
 
-                resumeDataCopy.personal_info.image = response.url;
+            resumeDataCopy.personal_info.image = response.url;
 
         }
 
-      const resume = await Resume.findOneAndUpdate({ userId, _id: resumeId }, resumeDataCopy,{new: true})
+      const resume = await Resume.findOneAndUpdate(
+        { userId, _id: ResumeId },
+        resumeDataCopy,
+        { new: true }
+      )
 
       return res.status(200).json({message: 'saved successfully', resume})
+
     } catch (error) {
+
       return res.status(400).json({ message: error.message })
+
     }
 }
