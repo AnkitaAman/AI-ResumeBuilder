@@ -254,11 +254,12 @@ const ResumeBuilder = () => {
                 )}
 
                 {activeSection.id === 'summary' && (
-                  <ProfessionalSummaryForm
-                    data={resumeData.professional_summary}
-                    onChange={(data)=>
-                      setResumeData(prev => ({...prev, professional_summary: data}))
-                    }
+                <ProfessionalSummaryForm
+                data={resumeData.professional_summary}
+               onChange={(data)=>
+                setResumeData(prev => ({...prev, professional_summary: data}))
+                 }
+                  setResumeData={setResumeData}
                   />
                 )}
 
