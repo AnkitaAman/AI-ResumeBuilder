@@ -8,9 +8,9 @@ import { createResume, deleteResume, getPublicResumeById, getResumeById, updateR
 const resumeRouter = express.Router();
 
 resumeRouter.post('/create',protect, createResume);
-resumeRouter.put('/update', upload.single('image'), protect, updateResume);
-resumeRouter.delete('/delete/:resumeId', protect, deleteResume);
-resumeRouter.get('/get/:resumeId',protect,getResumeById);
-resumeRouter.get('/public/:resumeId',getPublicResumeById);
+resumeRouter.put('/update', protect, upload.single('image'), updateResume);
+resumeRouter.delete('/delete/:ResumeId', protect, deleteResume);
+resumeRouter.get('/get/:ResumeId',protect,getResumeById);
+resumeRouter.get('/public/:ResumeId',getPublicResumeById);
 
 export default resumeRouter
