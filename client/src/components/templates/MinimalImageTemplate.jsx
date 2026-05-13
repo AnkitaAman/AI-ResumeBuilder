@@ -79,12 +79,28 @@ const MinimalImageTemplate = ({ data, accentColor }) => {
                             <div className="space-y-4 text-sm">
                                 {data.education.map((edu, index) => (
                                     <div key={index}>
-                                        <p className="font-semibold uppercase">{edu.degree}</p>
-                                        <p className="text-zinc-600">{edu.institution}</p>
-                                        <p className="text-xs text-zinc-500">
-                                            {formatDate(edu.graduation_date)}
-                                        </p>
-                                    </div>
+                              <p className="font-semibold uppercase">{edu.degree}</p>
+
+                                  <p className="text-zinc-600">{edu.institution}</p>
+
+                                 <div className="text-xs text-zinc-500">
+                                         <p>
+                                     {edu.start_date} - {edu.end_date}
+                                               </p>
+
+                                                 <p>
+                                          {formatDate(edu.graduation_date)}
+                                            </p>
+
+                                           <p>
+                                         GPA: {edu.gpa}
+                                               </p>
+
+                                                <p>
+                                           {edu.field_of_study}
+                                              </p>
+                                              </div>
+                                                </div>
                                 ))}
                             </div>
                         </section>

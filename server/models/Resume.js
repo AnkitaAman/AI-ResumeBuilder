@@ -22,13 +22,13 @@ const ResumeSchema = new mongoose.Schema({
         {
             company: {type: String},
             position: {type: String},
-            start_data: {type: String},
+            start_date: {type: String},
             end_date: {type: String},
             description: {type: String},
             is_current: {type: Boolean},
         }
     ],
-    projest: [
+    project: [
       {
             name: {type: String},
             type: {type: String},
@@ -40,7 +40,7 @@ const ResumeSchema = new mongoose.Schema({
             institution: {type: String},
             degree: {type: String},
             field: {type: String},
-            gradution_date: {type: String},
+            graduation_date: {type: String},
             gpa: {type: String},
         }
     ],
