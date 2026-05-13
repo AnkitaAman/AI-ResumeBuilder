@@ -3,14 +3,23 @@ import { useParams } from 'react-router-dom'
 import { dummyResumeData } from '../assets/assets'
 import ResumePreview from '../components/ResumePreview'
 import { ArrowLeftIcon } from 'lucide-react'
+import api from '../configs/api'
 
 const Previewpage = () => {
   const { resumeId } = useParams()
   const [isloading, setIsLoading] = React.useState(true)  
   const [resumeData, setResumeData] = React.useState(null)
   const loadResumeData = async () => {
-    setResumeData(dummyResumeData.find(resume => resume._id === resumeId || null))
-    setIsLoading(false)
+    try {
+      const { data } = await api.get(`/api/resumes/public/${resumeId}`)
+      setResumeData(data.resume)
+    } catch (error) {
+      console.log(error.message);
+    }finally{
+      setIsLoading(false)
+    
+      
+    }
   }
 
   useEffect(() => {
@@ -18,8 +27,8 @@ const Previewpage = () => {
   }, [])
   return resumeData ? (
     
-    <div className='bg-slate-100'>
-      <div className='max-w-3x1 mx-auto py-10'>
+    <div className='min-h-screen bg-slate-200 py-10'>
+      <div className='w-[850px] mx-auto bg-white shadow-lg'>
         <ResumePreview data ={resumeData} template={resumeData.template} accentColor={resumeData.accent_color}
         classes='py-4 bg-white' />
       </div>

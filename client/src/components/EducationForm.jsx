@@ -11,7 +11,7 @@ const EducationForm = ({ data = [], onChange }) => {
       degree: "",
       field: "",
       start_date: "",
-      end_date: "",
+      graduation_date: "",
       gpa: "",
       is_current: false,
     }
@@ -101,18 +101,19 @@ const EducationForm = ({ data = [], onChange }) => {
 
                 <input
                   type="month"
-                  value={edu.end_date || ""}
-                  onChange={(e) => updateEducation(index, "end_date", e.target.value)}
+                  value={edu.graduation_date || ""}
+                  onChange={(e) => updateEducation(index, "graduation_date", e.target.value)}
                   className="px-3 py-2 text-sm rounded-lg border border-gray-300"
                 />
 
-                <input
-                  type="text"
-                  placeholder="GPA (optional)"
-                  value={edu.gpa || ""}
-                  onChange={(e) => updateEducation(index, "gpa", e.target.value)}
-                  className="px-3 py-2 text-sm rounded-lg border border-gray-300"
-                />
+               <input
+                 type="text"
+                placeholder="GPA"
+                 required
+                   value={edu.gpa || ""}
+                   onChange={(e) => updateEducation(index, "gpa", e.target.value)}
+                   className="px-3 py-2 text-sm rounded-lg border border-gray-300"
+                        />
 
               </div>
 
