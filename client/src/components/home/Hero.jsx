@@ -9,13 +9,12 @@ const Hero = () => {
     const [menuOpen, setMenuOpen] = React.useState(false);
 
     const Logos = [
-       'https://prebuiltui.com/assets/companies-logo/instagram.svg',
-       'https://prebuiltui.com/assets/companies-logo/framer.svg',
-       'https://prebuiltui.com/assets/companies-logo/microsoft.svg',
-       'https://prebuiltui.com/assets/companies-logo/huwei.svg',
-       'https://prebuiltui.com/assets/companies-logo/walmart.svg',
-    ]
-
+  'https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png',
+  'https://cdn.worldvectorlogo.com/logos/framer-motion.svg',
+  'https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg',
+  'https://upload.wikimedia.org/wikipedia/en/0/04/Huawei_Standard_logo.svg',
+  
+]
   return (
      <>
             <div className="min-h-screen pb-20">

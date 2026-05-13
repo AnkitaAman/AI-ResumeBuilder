@@ -10,6 +10,7 @@ import { useDispatch } from 'react-redux'
 import api from './configs/api'
 import { login, setLoading } from './app/features/authSlice'
 import { Toaster } from 'react-hot-toast'
+import ForgotPassword from './pages/ForgotPassword'
 
 const App = () => {
 
@@ -45,6 +46,7 @@ useEffect(()=>{
       <Routes>
         <Route path='/' element={<Home />} />
         <Route path='/login' element={<Login />} />
+         <Route path='/forgot-password' element={<ForgotPassword />} />
 
         {/* ✅ Wrap inside Layout */}
         <Route path='/' element={<Layout />}>
