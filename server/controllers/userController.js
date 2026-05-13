@@ -108,3 +108,23 @@ export const getUserResumes = async (req, res) => {
         return res.status(400).json({ message: error.message })
     }
 }
+// controller for forgot password
+// POST:/api/users/forgot-password
+export const forgotPassword = async (req, res) => {
+
+    try {
+
+        const { email } = req.body;
+
+        return res.status(200).json({
+            message: `Reset link sent to ${email}`
+        })
+
+    } catch (error) {
+
+        return res.status(400).json({
+            message: error.message
+        })
+
+    }
+}

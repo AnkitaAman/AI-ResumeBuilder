@@ -4,10 +4,12 @@ import api from '../configs/api'
 import { useDispatch } from 'react-redux'
 import { login } from "../app/features/authSlice";
 import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom'
 
 const Login = () => {
 
   const dispatch = useDispatch()
+  const navigate = useNavigate()
   const query = new URLSearchParams(window.location.search)
   const urlState = query.get('state')
   const [state, setState] = React.useState(urlState || "login")
@@ -100,11 +102,15 @@ const Login = () => {
           />
         </div>
 
-        <div className="mt-4 text-left text-green-500">
-          <button className="text-sm" type="reset">
-            Forget password?
-          </button>
-        </div>
+       <div className="mt-4 text-left text-green-500">
+            <button
+             onClick={() => navigate('/forgot-password')}
+              className="text-sm"
+              type="button"
+              >
+               Forget password?
+                </button>
+                 </div>
 
         <button
           type="submit"
