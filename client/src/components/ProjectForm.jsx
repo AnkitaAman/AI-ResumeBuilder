@@ -1,7 +1,13 @@
-import { Plus, Trash2 } from 'lucide-react'
-import React from 'react'
+import { Plus, Trash2, Sparkles, Loader2 } from 'lucide-react'
+import React, { useState } from 'react'
+import { useSelector } from 'react-redux'
+import toast from 'react-hot-toast'
+import api from '../configs/api'
 
 const ProjectForm = ({ data = [], onChange }) => {
+
+  const { token } = useSelector(state => state.auth)
+  const [generatingIndex, setGeneratingIndex] = useState(-1)
 
   const safeData = Array.isArray(data) ? data : []
 
@@ -9,6 +15,7 @@ const ProjectForm = ({ data = [], onChange }) => {
     const newProject = {
       name: "",
       type: "",
+      link: "",
       description: "",
     }
     onChange([...safeData, newProject])
@@ -23,6 +30,21 @@ const ProjectForm = ({ data = [], onChange }) => {
     const updated = [...safeData]
     updated[index] = { ...updated[index], [field]: value }
     onChange(updated)
+  }
+
+  const generateDescription = async (index) => {
+    setGeneratingIndex(index)
+    const project = data[index]
+    const prompt = `enhance this project description ${project.description} for the project ${project.name} of type ${project.type}.`
+    try {
+      const {data} = await api.post('/api/ai/enhance-pro-desc',{userContent:prompt},{headers: { Authorization: `Bearer ${token}`}})
+      updateProject(index,"description",data.enhancedContent)
+    } catch (error) {
+      toast.error(error.message)
+      
+    }finally{
+      setGeneratingIndex(-1)
+    }
   }
 
   return (
@@ -83,13 +105,44 @@ const ProjectForm = ({ data = [], onChange }) => {
                   className="px-3 py-2 text-sm rounded-lg border border-gray-300"
                 />
 
-                <textarea
-                  placeholder="Describe your project"
-                  value={project.description || ""}
-                  onChange={(e) => updateProject(index, "description", e.target.value)}
-                  className="col-span-2 w-full px-3 py-2 text-sm rounded-lg border border-gray-300 resize-none"
-                  rows={3}
+                <input
+                  type="url"
+                  placeholder="Project Link"
+                  value={project.link || ""}
+                  onChange={(e) => updateProject(index, "link", e.target.value)}
+                  className="px-3 py-2 text-sm rounded-lg border border-gray-300"
                 />
+
+                <div className="space-y-2">
+                  <div className='flex items-center justify-between'>
+                    <label className="text-sm font-medium">
+                      Project Description
+                    </label>
+
+                    <button
+                      onClick={() => generateDescription(index)}
+                      disabled={generatingIndex === index || !project.name || !project.type}
+                      className='flex items-center gap-1 px-2 py-1 text-xs bg-purple-100 
+                        text-purple-700 rounded hover:bg-purple-200 transition-colors disabled:opacity-50'
+                    >
+                      {generatingIndex === index ? (
+                        <Loader2 className="w-3 h-3 animate-spin"/>
+                      ) : (
+                        <Sparkles className="w-3 h-3" />
+                      )}
+
+                      Enhance with AI
+                    </button>
+                  </div>
+
+                  <textarea
+                    placeholder="Describe your project"
+                    value={project.description || ""}
+                    onChange={(e) => updateProject(index, "description", e.target.value)}
+                    className="col-span-2 w-full px-3 py-2 text-sm rounded-lg border border-gray-300 resize-none"
+                    rows={3}
+                  />
+                </div>
 
               </div>
             </div>

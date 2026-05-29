@@ -135,7 +135,10 @@ const ResumeBuilder = () => {
         }
       })
 
-      setResumeData(data.resume)
+      setResumeData({
+        ...data.resume,
+        project: updatedResumeData.project
+      })
 
       toast.success(data.message)
 

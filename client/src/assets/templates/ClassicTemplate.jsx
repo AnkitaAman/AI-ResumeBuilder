@@ -103,7 +103,14 @@ const ClassicTemplate = ({ data, accentColor }) => {
                         {data.project.map((proj, index) => (
                             <div key={index} className="flex justify-between items-start border-l-3 border-gray-300 pl-6">
                                 <div>
-                                    <li className="font-semibold text-gray-800 ">{proj.name}</li>
+                                    <li className="font-semibold text-gray-800 ">
+                                        {proj.name}
+                                        {proj.link && (
+                                            <a target="_blank" rel="noreferrer" href={proj.link} className="ml-2 font-semibold" style={{ color: accentColor }}>
+                                                Link
+                                            </a>
+                                        )}
+                                    </li>
                                     <p className="text-gray-600">{proj.description}</p>
                                 </div>
                             </div>

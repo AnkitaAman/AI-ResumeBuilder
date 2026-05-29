@@ -77,7 +77,14 @@ const MinimalTemplate = ({ data, accentColor }) => {
                     <div className="space-y-4">
                         {data.project.map((proj, index) => (
                             <div key={index} className="flex flex-col gap-2 justify-between items-baseline">
-                                <h3 className="text-lg font-medium ">{proj.name}</h3>
+                                <h3 className="text-lg font-medium ">
+                                    {proj.name}
+                                    {proj.link && (
+                                        <a target="_blank" rel="noreferrer" href={proj.link} className="ml-2 font-medium" style={{ color: accentColor }}>
+                                            Link
+                                        </a>
+                                    )}
+                                </h3>
                                 <p className="text-gray-600">{proj.description}</p>
                             </div>
                         ))}

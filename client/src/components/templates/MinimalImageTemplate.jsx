@@ -179,7 +179,14 @@ const MinimalImageTemplate = ({ data, accentColor }) => {
                             <div className="space-y-4">
                                 {data.project.map((project, index) => (
                                     <div key={index}>
-                                        <h3 className="text-md font-medium text-zinc-800 mt-3">{project.name}</h3>
+                                        <h3 className="text-md font-medium text-zinc-800 mt-3">
+                                            {project.name}
+                                            {project.link && (
+                                                <a target="_blank" rel="noreferrer" href={project.link} className="ml-2 font-medium" style={{ color: accentColor }}>
+                                                    Link
+                                                </a>
+                                            )}
+                                        </h3>
                                         <p className="text-sm mb-1" style={{ color: accentColor }} >
                                             {project.type}
                                         </p>

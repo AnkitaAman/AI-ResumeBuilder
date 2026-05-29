@@ -108,7 +108,14 @@ const ModernTemplate = ({ data, accentColor }) => {
 
 									<div className="flex justify-between items-start">
 										<div>
-											<h3 className="text-lg font-medium text-gray-900">{p.name}</h3>
+											<h3 className="text-lg font-medium text-gray-900">
+												{p.name}
+												{p.link && (
+													<a target="_blank" rel="noreferrer" href={p.link} className="ml-2 font-medium" style={{ color: accentColor }}>
+														Link
+													</a>
+												)}
+											</h3>
 										</div>
 									</div>
 									{p.description && (
